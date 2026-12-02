@@ -11,12 +11,21 @@ const getItem = async (req, res) => {
 
 const createItem = async (req, res) => {
     try {
-        console.log('Datos recibidos en el backend:', req.body);
+        const { nombremio, compramio } = req.body;
+        //console.log('Datos recibidos en el backend:', req.body);
+
+        if (!nombremio || String(compramio).trim() === '') {
+            return res.status(400).json({ error: 'error El nombre es obligatorio' });
+        }
+
+        const query = 'INSERT INTO items (nombre, comprado) VALUES ($1, $2) RETURNIG *;';
+        const values = [String(nombremio).trim(), Boolean(compramio)];
+        const result = await pool.query(query,values);
 
        // const { nombremio,compramio} = { nombremio: req.body.nombremio, compramio: req.body.compramio };
-         const { nombremio,compramio} = req.body;
-        const query = `INSERT INTO items (nombre,comprado) VALUES ('${nombremio}','${compramio}') RETURNING *;`;
-        const result = await pool.query(query);
+         //const { nombremio,compramio} = req.body;
+        //const query = `INSERT INTO items (nombre,comprado) VALUES ('${nombremio}','${compramio}') RETURNING *;`;
+        //const result = await pool.query(query);
 
         res.status(201).json(result.rows[0]);
     } catch (error) {
